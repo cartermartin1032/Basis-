@@ -2,9 +2,17 @@ name: Update posted bids
 
 on:
   schedule:
-    # Hourly 13:00–22:00 UTC, Monday–Friday (US Central trading-day hours).
-    - cron: '0 13-22 * * 1-5'
+    # Off the top of the hour. GitHub drops :00 schedules under load, which
+    # is why most trading-hour runs never started. These three minutes are
+    # 13:00–22:00 UTC, Monday–Friday.
+    - cron: '7,37 13-22 * * 1-5'
+    - cron: '19 13-22 * * 1-5'
   workflow_dispatch:
+    inputs:
+      respect_calendar:
+        description: Skip when CBOT grains are closed
+        type: boolean
+        default: false
   # A push of the fetcher or sealer also runs it once on the runner.
   # Data-only commits from this job do not match these paths, so they do not loop.
   push:
@@ -14,7 +22,10 @@ on:
       - 'scripts/fetch_bids.py'
       - 'scripts/seal_bids.py'
       - 'scripts/publish_bids.py'
+      - 'scripts/market_calendar.py'
+      - 'scripts/bids_retry.py'
       - '.github/workflows/bids.yml'
+      - '.github/workflows/bids-fallback.yml'
 
 # contents: write so this job can commit bid data. Pages deploy stays in this
 # workflow because a push made with GITHUB_TOKEN does not start pages.yml.
@@ -23,6 +34,8 @@ permissions:
   pages: write
   id-token: write
 
+# Same group as the Pages deploy and the staleness fallback, so two publishes
+# cannot commit or deploy at the same time. Queued runs wait; they are not cancelled.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -39,10 +52,35 @@ jobs:
         with:
           ref: main
 
+      # Scheduled runs and the staleness fallback skip weekends and CME grain
+      # holidays. A manual workflow_dispatch, and a push of this workflow, still run.
+      - name: CBOT session
+        id: market
+        run: |
+          respect=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            respect=true
+          fi
+          if [ "${{ github.event.inputs.respect_calendar }}" = "true" ]; then
+            respect=true
+          fi
+          if [ "$respect" = true ]; then
+            status=$(python3 scripts/market_calendar.py --status)
+            python3 scripts/market_calendar.py
+          else
+            status=open
+            echo "Manual or push run: fetching even if CBOT grains are closed."
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" = closed ]; then
+            echo "CBOT grains are closed. Skipping this scheduled update."
+          fi
+
       # Missing secret: keep the unlocked plaintext board and warn.
       # Secret present: seal, and do not publish plaintext.
       - name: Choose publish mode
         id: mode
+        if: steps.market.outputs.status == 'open'
         env:
           BIDS_PASSCODE: ${{ secrets.BIDS_PASSCODE }}
         run: |
@@ -55,10 +93,11 @@ jobs:
           fi
 
       - name: Fetch cash bids
+        if: steps.market.outputs.status == 'open'
         run: python3 scripts/fetch_bids.py --out "${RUNNER_TEMP}/bids.csv"
 
       - name: Publish plaintext bids
-        if: steps.mode.outputs.mode == 'plain'
+        if: steps.market.outputs.status == 'open' && steps.mode.outputs.mode == 'plain'
         run: |
           python3 scripts/publish_bids.py "${RUNNER_TEMP}/bids.csv"
           rm -f data/bids.enc.json
@@ -68,17 +107,17 @@ jobs:
           fi
 
       - name: Install sealer
-        if: steps.mode.outputs.mode == 'sealed'
+        if: steps.market.outputs.status == 'open' && steps.mode.outputs.mode == 'sealed'
         run: python3 -m pip install --disable-pip-version-check cryptography
 
       - name: Encrypt posted bids
-        if: steps.mode.outputs.mode == 'sealed'
+        if: steps.market.outputs.status == 'open' && steps.mode.outputs.mode == 'sealed'
         env:
           BIDS_PASSCODE: ${{ secrets.BIDS_PASSCODE }}
         run: python3 scripts/seal_bids.py "${RUNNER_TEMP}/bids.csv"
 
       - name: Refuse plaintext publish
-        if: steps.mode.outputs.mode == 'sealed'
+        if: steps.market.outputs.status == 'open' && steps.mode.outputs.mode == 'sealed'
         run: |
           if [ -e data/bids_latest.json ] || [ -e data/bids_history.csv ]; then
             echo "::error title=Plaintext bids still present::data/bids_latest.json or data/bids_history.csv is still in the worktree. Refusing to deploy."
@@ -90,6 +129,8 @@ jobs:
           fi
 
       - name: Commit bid data
+        id: commit
+        if: steps.market.outputs.status == 'open'
         env:
           PUBLISH_MODE: ${{ steps.mode.outputs.mode }}
         run: |
@@ -104,19 +145,24 @@ jobs:
           fi
           if git diff --cached --quiet; then
             echo "No bid changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Update posted cash bids"
             git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup Pages
+        if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
+        if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
 
       - name: Deploy to GitHub Pages
+        if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true'
         id: deployment
         uses: actions/deploy-pages@v5

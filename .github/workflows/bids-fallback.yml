@@ -1,0 +1,49 @@
+name: Retry posted bids if stale
+
+on:
+  schedule:
+    # Minute 49 is not used by the primary :07, :19, or :37 schedules, so a
+    # load spike that drops those does not necessarily drop this one.
+    - cron: '49 13-22 * * 1-5'
+  workflow_dispatch:
+
+# actions: write so this job can workflow_dispatch Update posted bids.
+# That dispatch is one of the two events GITHUB_TOKEN is allowed to start.
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: CBOT session
+        id: market
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            status=$(python3 scripts/market_calendar.py --status)
+            python3 scripts/market_calendar.py
+          else
+            status=open
+            echo "Manual retry: dispatching even if CBOT grains are closed."
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" = closed ]; then
+            echo "CBOT grains are closed. Not dispatching a fetch."
+          fi
+
+      - name: Dispatch a fetch when bids are stale
+        if: steps.market.outputs.status == 'open'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BIDS_RETRY_FORCE: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: python3 scripts/bids_retry.py

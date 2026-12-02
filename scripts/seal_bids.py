@@ -170,6 +170,7 @@ def main():
         notes = list(meta.get("notes") or [])
         sources = dict(meta.get("sources") or {})
 
+    previous = None
     history = []
     if enc_path.exists() and enc_path.stat().st_size:
         previous = decrypt_file(enc_path, passcode)
@@ -179,6 +180,27 @@ def main():
     if hist_path.exists() and hist_path.stat().st_size:
         append_new(history, load_history_csv(hist_path))
     added = append_new(history, rows)
+
+    if previous is not None and added == 0:
+        old_bids = [bid_row(raw) for raw in previous.get("bids") or []]
+        old_bids.sort(key=sort_key)
+        same_board = (
+            old_bids == rows
+            and list(previous.get("notes") or []) == notes
+            and dict(previous.get("sources") or {}) == sources
+        )
+        if same_board:
+            removed = []
+            for name in PLAINTEXT_NAMES:
+                path = data_dir / name
+                if path.exists():
+                    path.unlink()
+                    removed.append(name)
+            if removed:
+                print("no bid changes; removed leftover plaintext " + " ".join(removed))
+            else:
+                print(f"no bid changes ({len(rows)} bids); leaving encrypted file untouched")
+            return
 
     fetched_at = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     payload = {
