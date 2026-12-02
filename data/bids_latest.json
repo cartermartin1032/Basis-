@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-02T03:53:46Z",
+  "fetched_at": "2026-12-02T14:11:56Z",
   "notes": [],
   "sources": {
     "ADM Havana": "https://adm.gradable.com/market/Havana--IL",
@@ -12,9 +12,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2026-12-01 to 2026-12-31 (Dec 26)",
-      "cash": 4.5475,
+      "cash": 4.5625,
       "futures_month": "Mar 2027 (ZCH7)",
-      "futures": 4.6275,
+      "futures": 4.6425,
       "basis": -0.08
     },
     {
@@ -22,9 +22,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2026-12-16 to 2026-12-31 (LH Dec)",
-      "cash": 4.5775,
+      "cash": 4.5925,
       "futures_month": "Mar 2027 (ZCH7)",
-      "futures": 4.6275,
+      "futures": 4.6425,
       "basis": -0.05
     },
     {
@@ -32,9 +32,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-01-01 to 2027-01-31 (Jan 27)",
-      "cash": 4.6375,
+      "cash": 4.6525,
       "futures_month": "Mar 2027 (ZCH7)",
-      "futures": 4.6275,
+      "futures": 4.6425,
       "basis": 0.01
     },
     {
@@ -42,9 +42,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-02-01 to 2027-02-28 (Feb 27)",
-      "cash": 4.6775,
+      "cash": 4.6925,
       "futures_month": "Mar 2027 (ZCH7)",
-      "futures": 4.6275,
+      "futures": 4.6425,
       "basis": 0.05
     },
     {
@@ -52,9 +52,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-03-01 to 2027-03-31 (Mar 27)",
-      "cash": 4.7175,
+      "cash": 4.7325,
       "futures_month": "Mar 2027 (ZCH7)",
-      "futures": 4.6275,
+      "futures": 4.6425,
       "basis": 0.09
     },
     {
@@ -62,9 +62,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-04-01 to 2027-04-30 (Apr 27)",
-      "cash": 4.7475,
+      "cash": 4.7575,
       "futures_month": "May 2027 (ZCK7)",
-      "futures": 4.7275,
+      "futures": 4.7375,
       "basis": 0.02
     },
     {
@@ -72,9 +72,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-05-01 to 2027-05-31 (May 27)",
-      "cash": 4.7875,
+      "cash": 4.7975,
       "futures_month": "May 2027 (ZCK7)",
-      "futures": 4.7275,
+      "futures": 4.7375,
       "basis": 0.06
     },
     {
@@ -82,9 +82,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-06-01 to 2027-06-30 (June 27)",
-      "cash": 4.8275,
+      "cash": 4.84,
       "futures_month": "Jul 2027 (ZCN7)",
-      "futures": 4.8075,
+      "futures": 4.82,
       "basis": 0.02
     },
     {
@@ -92,9 +92,9 @@
       "commodity": "Corn",
       "location": "ADM Havana",
       "delivery_period": "2027-07-01 to 2027-07-31 (July 27)",
-      "cash": 4.8575,
+      "cash": 4.87,
       "futures_month": "Jul 2027 (ZCN7)",
-      "futures": 4.8075,
+      "futures": 4.82,
       "basis": 0.05
     },
     {
@@ -102,9 +102,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2026-12-01 to 2026-12-31 (Dec 26)",
-      "cash": 4.5475,
+      "cash": 4.56,
       "futures_month": "Mar 2027 (CH7)",
-      "futures": 4.6275,
+      "futures": 4.64,
       "basis": -0.08
     },
     {
@@ -112,9 +112,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2026-12-16 to 2026-12-31 (LH Dec 26)",
-      "cash": 4.5775,
+      "cash": 4.59,
       "futures_month": "Mar 2027 (CH7)",
-      "futures": 4.6275,
+      "futures": 4.64,
       "basis": -0.05
     },
     {
@@ -122,9 +122,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-01-01 to 2027-01-31 (Jan 27)",
-      "cash": 4.6375,
+      "cash": 4.65,
       "futures_month": "Mar 2027 (CH7)",
-      "futures": 4.6275,
+      "futures": 4.64,
       "basis": 0.01
     },
     {
@@ -132,9 +132,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-02-01 to 2027-02-28 (Feb 27)",
-      "cash": 4.6775,
+      "cash": 4.69,
       "futures_month": "Mar 2027 (CH7)",
-      "futures": 4.6275,
+      "futures": 4.64,
       "basis": 0.05
     },
     {
@@ -142,9 +142,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-03-01 to 2027-03-31 (Mar 27)",
-      "cash": 4.7175,
+      "cash": 4.73,
       "futures_month": "Mar 2027 (CH7)",
-      "futures": 4.6275,
+      "futures": 4.64,
       "basis": 0.09
     },
     {
@@ -152,9 +152,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-04-01 to 2027-04-30 (Apr 27)",
-      "cash": 4.745,
+      "cash": 4.755,
       "futures_month": "May 2027 (CK7)",
-      "futures": 4.725,
+      "futures": 4.735,
       "basis": 0.02
     },
     {
@@ -162,9 +162,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-05-01 to 2027-05-31 (May 27)",
-      "cash": 4.785,
+      "cash": 4.795,
       "futures_month": "May 2027 (CK7)",
-      "futures": 4.725,
+      "futures": 4.735,
       "basis": 0.06
     },
     {
@@ -172,9 +172,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-06-01 to 2027-06-30 (Jun 27)",
-      "cash": 4.825,
+      "cash": 4.8375,
       "futures_month": "Jul 2027 (CN7)",
-      "futures": 4.805,
+      "futures": 4.8175,
       "basis": 0.02
     },
     {
@@ -182,9 +182,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-07-01 to 2027-07-31 (Jul 27)",
-      "cash": 4.855,
+      "cash": 4.8675,
       "futures_month": "Jul 2027 (CN7)",
-      "futures": 4.805,
+      "futures": 4.8175,
       "basis": 0.05
     },
     {
@@ -192,9 +192,9 @@
       "commodity": "Corn",
       "location": "Cargill Havana",
       "delivery_period": "2027-09-01 to 2027-10-31 (Sep-Oct 27)",
-      "cash": 4.6075,
+      "cash": 4.615,
       "futures_month": "Dec 2027 (CZ7)",
-      "futures": 4.9075,
+      "futures": 4.915,
       "basis": -0.3
     },
     {
@@ -202,9 +202,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2026-12-01 to 2026-12-31 (Dec 26)",
-      "cash": 12.9075,
+      "cash": 12.8825,
       "futures_month": "Jan 2027 (ZSF7)",
-      "futures": 12.7875,
+      "futures": 12.7625,
       "basis": 0.12
     },
     {
@@ -212,9 +212,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2026-12-16 to 2026-12-31 (LH Dec)",
-      "cash": 12.9275,
+      "cash": 12.9025,
       "futures_month": "Jan 2027 (ZSF7)",
-      "futures": 12.7875,
+      "futures": 12.7625,
       "basis": 0.14
     },
     {
@@ -222,9 +222,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-01-01 to 2027-01-31 (Jan 27)",
-      "cash": 12.9275,
+      "cash": 12.9025,
       "futures_month": "Jan 2027 (ZSF7)",
-      "futures": 12.7875,
+      "futures": 12.7625,
       "basis": 0.14
     },
     {
@@ -232,9 +232,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-02-01 to 2027-02-28 (Feb 27)",
-      "cash": 12.8875,
+      "cash": 12.8725,
       "futures_month": "Mar 2027 (ZSH7)",
-      "futures": 12.7875,
+      "futures": 12.7725,
       "basis": 0.1
     },
     {
@@ -242,9 +242,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-03-01 to 2027-03-31 (Mar 27)",
-      "cash": 12.9075,
+      "cash": 12.8925,
       "futures_month": "Mar 2027 (ZSH7)",
-      "futures": 12.7875,
+      "futures": 12.7725,
       "basis": 0.12
     },
     {
@@ -252,9 +252,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-04-01 to 2027-04-30 (Apr 27)",
-      "cash": 12.87,
+      "cash": 12.8475,
       "futures_month": "May 2027 (ZSK7)",
-      "futures": 12.83,
+      "futures": 12.8075,
       "basis": 0.04
     },
     {
@@ -262,9 +262,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-05-01 to 2027-05-31 (May 27)",
-      "cash": 12.91,
+      "cash": 12.8875,
       "futures_month": "May 2027 (ZSK7)",
-      "futures": 12.83,
+      "futures": 12.8075,
       "basis": 0.08
     },
     {
@@ -272,9 +272,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-06-01 to 2027-06-30 (June 27)",
-      "cash": 12.8925,
+      "cash": 12.8675,
       "futures_month": "Jul 2027 (ZSN7)",
-      "futures": 12.8525,
+      "futures": 12.8275,
       "basis": 0.04
     },
     {
@@ -282,9 +282,9 @@
       "commodity": "Soybeans",
       "location": "ADM Havana",
       "delivery_period": "2027-07-01 to 2027-07-31 (July 27)",
-      "cash": 12.9325,
+      "cash": 12.9075,
       "futures_month": "Jul 2027 (ZSN7)",
-      "futures": 12.8525,
+      "futures": 12.8275,
       "basis": 0.08
     },
     {
@@ -292,9 +292,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2026-12-01 to 2026-12-31 (Dec 26)",
-      "cash": 12.9175,
+      "cash": 12.89,
       "futures_month": "Jan 2027 (SF7)",
-      "futures": 12.7875,
+      "futures": 12.76,
       "basis": 0.13
     },
     {
@@ -302,9 +302,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-01-01 to 2027-01-31 (Jan 27)",
-      "cash": 12.9275,
+      "cash": 12.9,
       "futures_month": "Jan 2027 (SF7)",
-      "futures": 12.7875,
+      "futures": 12.76,
       "basis": 0.14
     },
     {
@@ -312,9 +312,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-02-01 to 2027-02-28 (Feb 27)",
-      "cash": 12.8575,
+      "cash": 12.8425,
       "futures_month": "Mar 2027 (SH7)",
-      "futures": 12.7875,
+      "futures": 12.7725,
       "basis": 0.07
     },
     {
@@ -322,9 +322,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-03-01 to 2027-03-31 (Mar 27)",
-      "cash": 12.8875,
+      "cash": 12.8725,
       "futures_month": "Mar 2027 (SH7)",
-      "futures": 12.7875,
+      "futures": 12.7725,
       "basis": 0.1
     },
     {
@@ -332,9 +332,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-04-01 to 2027-04-30 (Apr 27)",
-      "cash": 12.8675,
+      "cash": 12.845,
       "futures_month": "May 2027 (SK7)",
-      "futures": 12.8275,
+      "futures": 12.805,
       "basis": 0.04
     },
     {
@@ -342,9 +342,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-05-01 to 2027-05-31 (May 27)",
-      "cash": 12.8975,
+      "cash": 12.875,
       "futures_month": "May 2027 (SK7)",
-      "futures": 12.8275,
+      "futures": 12.805,
       "basis": 0.07
     },
     {
@@ -352,9 +352,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-06-01 to 2027-06-30 (Jun 27)",
-      "cash": 12.8925,
+      "cash": 12.84,
       "futures_month": "Jul 2027 (SN7)",
-      "futures": 12.8525,
+      "futures": 12.8,
       "basis": 0.04
     },
     {
@@ -362,9 +362,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-07-01 to 2027-07-31 (Jul 27)",
-      "cash": 12.9225,
+      "cash": 12.87,
       "futures_month": "Jul 2027 (SN7)",
-      "futures": 12.8525,
+      "futures": 12.8,
       "basis": 0.07
     },
     {
@@ -372,9 +372,9 @@
       "commodity": "Soybeans",
       "location": "Cargill Havana",
       "delivery_period": "2027-09-01 to 2027-10-31 (Sep-Oct 27)",
-      "cash": 11.7275,
+      "cash": 11.6975,
       "futures_month": "Nov 2027 (SX7)",
-      "futures": 12.1275,
+      "futures": 12.0975,
       "basis": -0.4
     }
   ]
