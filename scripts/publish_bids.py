@@ -2,7 +2,7 @@
 """Turn a fetch_bids.py CSV into data/bids_latest.json and append new rows to data/bids_history.csv.
 
 History is deduped by date + location + commodity + delivery period. Re-runs on the
-same day refresh the latest board without adding another history row. If the
+same day refresh the latest board without adding another history row. When the
 board and history are already current, the files are left untouched so the
 workflow can skip the commit.
 """
