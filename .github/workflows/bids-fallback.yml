@@ -2,8 +2,8 @@ name: Retry posted bids if stale
 
 on:
   schedule:
-    # Minute 49 is not used by the primary :07, :19, or :37 schedules, so a
-    # load spike that drops those does not necessarily drop this one.
+    # Minute 49 is not used by the primary :07, :19, or :37 schedules.
+    # Kept as its own one-minute cron on the default branch.
     - cron: '49 13-22 * * 1-5'
   workflow_dispatch:
 

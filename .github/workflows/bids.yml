@@ -2,11 +2,11 @@ name: Update posted bids
 
 on:
   schedule:
-    # Off the top of the hour. GitHub drops :00 schedules under load, which
-    # is why most trading-hour runs never started. These three minutes are
-    # 13:00–22:00 UTC, Monday–Friday.
-    - cron: '7,37 13-22 * * 1-5'
+    # Off the top of the hour. Each minute is its own cron so a list in one
+    # entry cannot take the whole hour with it. 13:00–22:00 UTC, Monday–Friday.
+    - cron: '7 13-22 * * 1-5'
     - cron: '19 13-22 * * 1-5'
+    - cron: '37 13-22 * * 1-5'
   workflow_dispatch:
     inputs:
       respect_calendar:
