@@ -2,11 +2,12 @@ name: Update posted bids
 
 on:
   schedule:
-    # Off the top of the hour. Each minute is its own cron so a list in one
-    # entry cannot take the whole hour with it. 13:00–22:00 UTC, Monday–Friday.
-    - cron: '7 13-22 * * 1-5'
-    - cron: '19 13-22 * * 1-5'
-    - cron: '37 13-22 * * 1-5'
+    # One close snapshot, then two same-evening backups. The backups fetch
+    # only when nothing has been published since 21:00 UTC today.
+    # Monday–Friday. 21:37 is 3:37 PM CT in winter and 4:37 PM CT in summer.
+    - cron: '37 21 * * 1-5'
+    - cron: '47 22 * * 1-5'
+    - cron: '17 23 * * 1-5'
   workflow_dispatch:
     inputs:
       respect_calendar:
@@ -23,9 +24,8 @@ on:
       - 'scripts/seal_bids.py'
       - 'scripts/publish_bids.py'
       - 'scripts/market_calendar.py'
-      - 'scripts/bids_retry.py'
+      - 'scripts/evening_fetch.py'
       - '.github/workflows/bids.yml'
-      - '.github/workflows/bids-fallback.yml'
 
 # contents: write so this job can commit bid data. Pages deploy stays in this
 # workflow because a push made with GITHUB_TOKEN does not start pages.yml.
@@ -34,8 +34,8 @@ permissions:
   pages: write
   id-token: write
 
-# Same group as the Pages deploy and the staleness fallback, so two publishes
-# cannot commit or deploy at the same time. Queued runs wait; they are not cancelled.
+# Same group as the Pages deploy, so two publishes cannot commit or deploy
+# at the same time. Queued runs wait; they are not cancelled.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -51,9 +51,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 20
 
-      # Scheduled runs and the staleness fallback skip weekends and CME grain
-      # holidays. A manual workflow_dispatch, and a push of this workflow, still run.
+      # Scheduled runs skip weekends, CME grain holidays, and a repeat once
+      # this evening's close is already published. workflow_dispatch still runs.
       - name: CBOT session
         id: market
         run: |
@@ -70,6 +71,12 @@ jobs:
           else
             status=open
             echo "Manual or push run: fetching even if CBOT grains are closed."
+          fi
+          if [ "$status" = open ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            if python3 scripts/evening_fetch.py --already; then
+              status=done
+              echo "This evening's bids are already published. Skipping."
+            fi
           fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
           if [ "$status" = closed ]; then
