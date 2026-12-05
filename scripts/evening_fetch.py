@@ -4,7 +4,7 @@
 The daily job runs at 21:37 UTC, with backups at 22:47 and 23:17 UTC.
 A scheduled backup should not fetch again once a publish from 21:00 UTC
 or later exists on this UTC date. Morning and manual fetches do not count,
-so the close snapshot still runs. workflow_dispatch does not call this.
+so the close snapshot still runs. A manual workflow_dispatch does not call this.
 """
 import datetime
 import json
