@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Decide whether this evening's CBOT close has already been published.
+"""Decide whether the latest elapsed CBOT session is already published.
 
-The daily job runs at 21:37 UTC, with backups at 22:47 and 23:17 UTC.
-A scheduled backup should not fetch again once a publish from 21:00 UTC
-or later exists on this UTC date. Morning and manual fetches do not count,
-so the close snapshot still runs. A manual workflow_dispatch does not call this.
+Scheduled runs target the most recent trading day whose 1:20 PM CT close
+has passed, not the UTC date the runner happens to start on. A late Saturday
+job still publishes Friday's close. A second run the same evening skips only
+when fetched_at is already at or after that close.
 """
 import datetime
 import json
@@ -12,7 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-EVENING_HOUR_UTC = 21
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_calendar import last_elapsed_session, session_close
 
 
 def parse_time(value):
@@ -28,12 +29,11 @@ def parse_time(value):
     return parsed.astimezone(datetime.timezone.utc)
 
 
-def already_published(published_at, now):
-    if published_at is None:
+def session_is_published(published_at, session_day):
+    if published_at is None or session_day is None:
         return False
-    published_at = published_at.astimezone(datetime.timezone.utc)
-    now = now.astimezone(datetime.timezone.utc)
-    return published_at.date() == now.date() and published_at.hour >= EVENING_HOUR_UTC
+    close = session_close(session_day).astimezone(datetime.timezone.utc)
+    return published_at >= close
 
 
 def published_at():
@@ -59,8 +59,15 @@ def published_at():
 def main():
     if "--already" not in sys.argv:
         sys.exit("usage: evening_fetch.py --already")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    session_day = last_elapsed_session(now)
     stamp = published_at()
-    done = already_published(stamp, datetime.datetime.now(datetime.timezone.utc))
+    done = session_is_published(stamp, session_day)
+    if session_day is None:
+        print("no elapsed CBOT session")
+    else:
+        close = session_close(session_day).astimezone(datetime.timezone.utc)
+        print(f"session {session_day.isoformat()} close {close.strftime('%Y-%m-%dT%H:%M:%SZ')}")
     if stamp is None:
         print("no published bid timestamp")
     else:

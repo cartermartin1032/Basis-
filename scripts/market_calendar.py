@@ -42,6 +42,11 @@ HOLIDAYS = {
 }
 
 
+# Grain day session ends about 1:20 PM Central. A later run still belongs to
+# that session, even if GitHub starts it the next UTC morning.
+SESSION_CLOSE = datetime.time(13, 20)
+
+
 def chicago_today():
     return datetime.datetime.now(CHICAGO).date()
 
@@ -56,11 +61,41 @@ def describe(day):
     return "open", "CBOT grains are open"
 
 
+def is_trading_day(day):
+    return describe(day)[0] == "open"
+
+
+def session_close(day):
+    return datetime.datetime.combine(day, SESSION_CLOSE, tzinfo=CHICAGO)
+
+
+def last_elapsed_session(now):
+    """Most recent trading day whose 1:20 PM CT close is already in the past."""
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    now_ct = now.astimezone(CHICAGO)
+    day = now_ct.date()
+    for _ in range(21):
+        if is_trading_day(day) and session_close(day) <= now_ct:
+            return day
+        day -= datetime.timedelta(days=1)
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", help="YYYY-MM-DD. Default is today's date in Chicago.")
+    parser.add_argument("--now", help="ISO timestamp. Used with --last-session.")
     parser.add_argument("--status", action="store_true", help="Print only open or closed.")
+    parser.add_argument("--last-session", action="store_true", help="Print the trading day whose close has passed.")
     args = parser.parse_args()
+    if args.last_session:
+        now = datetime.datetime.fromisoformat(args.now) if args.now else datetime.datetime.now(CHICAGO)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=CHICAGO)
+        day = last_elapsed_session(now)
+        print("none" if day is None else day.isoformat())
+        return 0
     if args.date:
         day = datetime.date.fromisoformat(args.date)
     else:

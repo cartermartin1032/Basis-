@@ -2,8 +2,8 @@ name: Update posted bids
 
 on:
   schedule:
-    # One close snapshot, then two same-evening backups. The backups fetch
-    # only when nothing has been published since 21:00 UTC today.
+    # One close snapshot, then two same-evening backups. A late run still
+    # publishes the most recent session whose 1:20 PM CT close has passed.
     # Monday–Friday. 21:37 is 3:37 PM CT in winter and 4:37 PM CT in summer.
     - cron: '37 21 * * 1-5'
     - cron: '47 22 * * 1-5'
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       respect_calendar:
-        description: Skip when CBOT grains are closed
+        description: Publish only if the latest elapsed CBOT session is not already published
         type: boolean
         default: false
   # A push of the fetcher or sealer also runs it once on the runner.
@@ -53,8 +53,9 @@ jobs:
           ref: main
           fetch-depth: 20
 
-      # Scheduled runs skip weekends, CME grain holidays, and a repeat once
-      # this evening's close is already published. workflow_dispatch still runs.
+      # Scheduled runs target the latest CBOT session whose close has passed,
+      # including a run GitHub starts on Saturday or a holiday. They skip only
+      # when that session is already published. workflow_dispatch still runs.
       - name: CBOT session
         id: market
         run: |
@@ -66,22 +67,23 @@ jobs:
             respect=true
           fi
           if [ "$respect" = true ]; then
-            status=$(python3 scripts/market_calendar.py --status)
-            python3 scripts/market_calendar.py
+            session=$(python3 scripts/market_calendar.py --last-session)
+            echo "Target CBOT session: ${session}"
+            if [ "$session" = none ]; then
+              status=closed
+              echo "No CBOT session has closed yet. Skipping."
+            elif python3 scripts/evening_fetch.py --already; then
+              status=done
+              echo "That session's close is already published. Skipping."
+            else
+              status=open
+              echo "That session's close is not published yet. Fetching."
+            fi
           else
             status=open
             echo "Manual or push run: fetching even if CBOT grains are closed."
           fi
-          if [ "$status" = open ] && [ "${{ github.event_name }}" = "schedule" ]; then
-            if python3 scripts/evening_fetch.py --already; then
-              status=done
-              echo "This evening's bids are already published. Skipping."
-            fi
-          fi
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          if [ "$status" = closed ]; then
-            echo "CBOT grains are closed. Skipping this scheduled update."
-          fi
 
       # Missing secret: keep the unlocked plaintext board and warn.
       # Secret present: seal, and do not publish plaintext.
