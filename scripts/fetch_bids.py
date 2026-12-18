@@ -9,9 +9,11 @@ ADM Havana comes from ADM's public Gradable page
 Cargill Havana comes from the Barchart cashbids JSON embedded on
 https://www.cargillag.com/locations/havana-cah (location 64026).
 
-CHS Havana stays on Western Grain Marketing's CSV export. If Gradable or
-Cargill cannot be fetched, that elevator falls back to Western Grain and a
-note is written for the app.
+Lakeside Havana (GROWMARK, formerly the CHS Havana terminal) comes from
+Western Grain Marketing's CSV export for location 88268. The CSV labels it
+"Lakeside (Havana)"; published rows use "Lakeside Havana". Older CHS Havana
+history rows are left as they are. If Gradable or Cargill cannot be fetched,
+that elevator falls back to Western Grain and a note is written for the app.
 
 Usage: python3 fetch_bids.py [--through 2027-10] [--out file.csv]
 """
@@ -27,7 +29,7 @@ import urllib.parse
 import urllib.request
 
 WGM_URL = "https://www.westerngrainmarketing.com/markets/cashbid-download.php?l={}"
-WGM_LOCS = {"ADM Havana": 86661, "Cargill Havana": 86675, "CHS Havana": 86670}
+WGM_LOCS = {"ADM Havana": 86661, "Cargill Havana": 86675, "Lakeside Havana": 88268}
 CARGILL_PAGE = "https://www.cargillag.com/locations/havana-cah"
 CARGILL_API = "https://d96y3rjfk5o7l.cloudfront.net/"
 CARGILL_LOCATION = "64026"
@@ -290,13 +292,13 @@ def main():
         args.through, today, notes, sources, "Cargill source: WGM feed, may lag Cargill.com",
     )
     try:
-        chs = fetch_wgm("CHS Havana", WGM_LOCS["CHS Havana"], args.through, today)
-        sources["CHS Havana"] = WGM_URL.format(WGM_LOCS["CHS Havana"])
-        print(f"CHS Havana: {len(chs)} bids from Western Grain", file=sys.stderr)
-        rows += chs
+        lakeside = fetch_wgm("Lakeside Havana", WGM_LOCS["Lakeside Havana"], args.through, today)
+        sources["Lakeside Havana"] = WGM_URL.format(WGM_LOCS["Lakeside Havana"])
+        print(f"Lakeside Havana: {len(lakeside)} bids from Western Grain", file=sys.stderr)
+        rows += lakeside
     except Exception as exc:
-        print(f"CHS Havana: Western Grain failed ({exc})", file=sys.stderr)
-        notes.append(f"CHS Havana bids unavailable ({exc})")
+        print(f"Lakeside Havana: Western Grain failed ({exc})", file=sys.stderr)
+        notes.append(f"Lakeside Havana bids unavailable ({exc})")
     if not rows:
         sys.exit("no bids fetched")
     rows.sort(key=lambda r: (r["commodity"], r["location"], r["delivery_period"]))

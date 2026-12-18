@@ -29,7 +29,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 ITERATIONS = 200_000
 KDF = "PBKDF2-SHA256"
 PLAINTEXT_NAMES = ("bids_latest.json", "bids_history.csv")
-LOC_ORDER = ["ADM Havana", "Cargill Havana", "CHS Havana"]
+LOC_ORDER = ["ADM Havana", "Cargill Havana", "Lakeside Havana"]
 SECRET_URL = "https://github.com/cartermartin1032/Basis-/settings/secrets/actions/new"
 
 

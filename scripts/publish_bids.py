@@ -13,7 +13,7 @@ import datetime
 from pathlib import Path
 
 FIELDS = ["date", "commodity", "location", "delivery_period", "cash", "futures_month", "futures", "basis"]
-LOC_ORDER = ["ADM Havana", "Cargill Havana", "CHS Havana"]
+LOC_ORDER = ["ADM Havana", "Cargill Havana", "Lakeside Havana"]
 
 
 def num(value):

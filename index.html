@@ -61,9 +61,11 @@ svg text{font-size:11px;fill:#555}
 <nav><button class="on" data-v="posted">📌<br>Posted</button><button data-v="add">➕<br>Add</button><button data-v="dash">📊<br>Basis</button><button data-v="chart">📈<br>Chart</button><button data-v="list">📋<br>Bids</button><button data-v="locs">📍<br>Places</button></nav>
 <script>
 const K='basisTracker.v1',COL=['#2f5d34','#d4a017','#1f6fb2','#b03a2e','#7b4fa0','#e07b00','#555'];
-let S=JSON.parse(localStorage.getItem(K)||'null')||{locs:['ADM Havana','Cargill Havana','CHS Havana'],entries:[]};
+let S=JSON.parse(localStorage.getItem(K)||'null')||{locs:['ADM Havana','Cargill Havana','Lakeside Havana'],entries:[]};
 let crop='Corn',editId=null;const $=id=>document.getElementById(id);
 const persist=()=>localStorage.setItem(K,JSON.stringify(S));
+if(!Array.isArray(S.locs))S.locs=['ADM Havana','Cargill Havana','Lakeside Havana'];
+if(!S.locs.includes('Lakeside Havana')){const at=S.locs.indexOf('Cargill Havana');S.locs.splice(at<0?S.locs.length:at+1,0,'Lakeside Havana');persist();}
 const fmt=b=>(b>=0?'+':'')+b.toFixed(2);const cls=b=>b<0?'neg':'pos';
 const r4=x=>Math.round(x*10000)/10000;const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 function setCrop(c){crop=c;$('b-corn').classList.toggle('on',c=='Corn');$('b-soy').classList.toggle('on',c!='Corn');fmList();live()}
