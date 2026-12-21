@@ -4,7 +4,7 @@
 Scheduled runs target the most recent trading day whose 1:20 PM CT close
 has passed, not the UTC date the runner happens to start on. A late Saturday
 job still publishes Friday's close. A second run the same evening skips only
-when fetched_at is already at or after that close. A push publishes too.
+when fetched_at is already at or after that close. A push still publishes.
 """
 import datetime
 import json
