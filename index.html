@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMmY1ZDM0Ii8+PHBhdGggZD0iTTI1NiA3MGMtNDAgNjAtNDAgMTQwIDAgMjAwIDQwLTYwIDQwLTE0MCAwLTIwMHoiIGZpbGw9IiNmMmM5NGMiLz48cGF0aCBkPSJNMjU2IDI3MHYxNzAiIHN0cm9rZT0iI2YyYzk0YyIgc3Ryb2tlLXdpZHRoPSIyMiIvPjxwYXRoIGQ9Ik0yNTYgMzMwYy02MC0xMC0xMDAtNTAtMTEwLTEwMCA2MCAxMCAxMDAgNTAgMTEwIDEwMHpNMjU2IDMzMGM2MC0xMCAxMDAtNTAgMTEwLTEwMC02MCAxMC0xMDAgNTAtMTEwIDEwMHoiIGZpbGw9IiM4ZmM5NmIiLz48L3N2Zz4="><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--g:#2f5d34;--y:#f2c94c;--bg:#f6f3ea;--c:#fff;--t:#222;--m:#666;--corn:#d4a017;--soy:#4a8a3c}
-*{box-sizing:border-box}body{margin:0;font:17px system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);padding-bottom:84px}
+*{box-sizing:border-box}body{margin:0;font:17px system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 header{background:var(--g);color:#fff;padding:14px 16px calc(14px);padding-top:max(14px,env(safe-area-inset-top));font-weight:700;font-size:20px}
 main{padding:12px;max-width:640px;margin:auto}.card{background:var(--c);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
 h2{margin:0 0 10px;font-size:18px}label{display:block;font-size:14px;color:var(--m);margin:10px 0 4px}
@@ -48,6 +48,8 @@ svg text{font-size:11px;fill:#555}
 </div></section>
 <section id="v-dash" class="hide"><div id="dash"></div></section>
 <section id="v-chart" class="hide">
+<div class="card"><label for="ch-del">Delivery</label><select id="ch-del" onchange="chartDel=this.value;chart('Corn');chart('Soybeans')"></select>
+<div class="muted" style="margin-top:8px">One line per elevator for the selected delivery.</div></div>
 <div class="card"><h2>🌽 Corn basis</h2><div id="ch-Corn"></div></div>
 <div class="card"><h2>🫘 Soybean basis</h2><div id="ch-Soybeans"></div></div></section>
 <section id="v-list" class="hide"><div class="card"><h2>Your bids</h2><div class="muted" style="margin:-4px 0 8px">Entered on this phone. Posted elevator bids stay on the Posted tab.</div><div id="list"></div></div>
@@ -77,11 +79,22 @@ let posted={fetched_at:null,notes:[],bids:[]},postedHist=[],postedStatus='loadin
 let encMode=false,encFile=null,passError='',lockNote='',unlocking=false,encFresh=true;
 function emptyPosted(){return {fetched_at:null,notes:[],bids:[]}}
 function px(n){const x=Math.round(Number(n)*10000)/10000;if(!isFinite(x))return '—';return x.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')}
-function shortDel(p){const m=String(p||'').match(/\(([^)]+)\)\s*$/);return m?m[1]:(p||'')}
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function lastDay(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function delParts(p){const m=String(p||'').match(/^(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/);return m?{start:m[1],end:m[2]}:null}
+function yy2(y){return String(y%100).padStart(2,'0')}
+function periodLabel(start,end){const s=start.split('-').map(Number),e=end.split('-').map(Number);const sd={y:s[0],m:s[1],d:s[2]},ed={y:e[0],m:e[1],d:e[2]};
+if(sd.d==1&&ed.d==lastDay(ed.y,ed.m)&&(ed.y*12+ed.m)==(sd.y*12+sd.m+1)){if(sd.y==ed.y)return MONS[sd.m-1]+'-'+MONS[ed.m-1]+' '+yy2(ed.y);return MONS[sd.m-1]+' '+yy2(sd.y)+'-'+MONS[ed.m-1]+' '+yy2(ed.y)}
+if(sd.y==ed.y&&sd.m==ed.m){const name=MONS[sd.m-1]+' '+yy2(sd.y);if(sd.d==1&&ed.d==lastDay(ed.y,ed.m))return name;if(sd.d==1&&ed.d==15)return 'FH '+name;if(sd.d>=16&&ed.d==lastDay(ed.y,ed.m))return 'LH '+name}
+return sd.m+'/'+sd.d+'/'+yy2(sd.y)+'-'+ed.m+'/'+ed.d+'/'+yy2(ed.y)}
+function canonDel(p){const parts=delParts(p);return parts?parts.start+' to '+parts.end+' ('+periodLabel(parts.start,parts.end)+')':String(p||'')}
+function delKey(p){const parts=delParts(p);return parts?parts.start+' to '+parts.end:String(p||'')}
+function shortDel(p){const parts=delParts(p);if(parts)return periodLabel(parts.start,parts.end);const m=String(p||'').match(/\(([^)]+)\)\s*$/);return m?m[1]:(p||'')}
+let chartDel='';
 function futLabel(b){const m=String(b.futures_month||'').replace(/\s*\([^)]*\)\s*$/,'').trim();return (m||b.futures_month||'Futures')+' '+px(b.futures)}
 function locOrder(names){const known=S.locs.filter(l=>names.includes(l));const rest=names.filter(l=>!known.includes(l));return known.concat(rest)}
 function normalizeLatest(j){const bids=Array.isArray(j)?j:(j&&Array.isArray(j.bids)?j.bids:[]);const fetched_at=(j&&!Array.isArray(j)&&j.fetched_at)||null;const notes=j&&!Array.isArray(j)&&Array.isArray(j.notes)?j.notes.filter(Boolean):[];
-return {fetched_at,notes,bids:bids.map(b=>({date:b.date,commodity:b.commodity,location:b.location,delivery_period:b.delivery_period||b.delivery||'',cash:+b.cash,futures_month:b.futures_month||'',futures:+b.futures,basis:b.basis==null||b.basis===''?r4(+b.cash-+b.futures):+b.basis})).filter(b=>b.commodity&&b.location&&isFinite(b.cash)&&isFinite(b.futures))}}
+return {fetched_at,notes,bids:bids.map(b=>({date:b.date,commodity:b.commodity,location:b.location,delivery_period:canonDel(b.delivery_period||b.delivery||''),cash:+b.cash,futures_month:b.futures_month||'',futures:+b.futures,basis:b.basis==null||b.basis===''?r4(+b.cash-+b.futures):+b.basis})).filter(b=>b.commodity&&b.location&&isFinite(b.cash)&&isFinite(b.futures))}}
 function readCachedLatest(){try{const j=JSON.parse(localStorage.getItem(PK)||'null');if(j)return normalizeLatest(j)}catch(e){}return {fetched_at:null,bids:[]}}
 function updatedLabel(){const raw=posted.fetched_at||(posted.bids[0]&&posted.bids[0].date)||'';if(!raw)return '';const d=new Date(raw);if(isNaN(d.getTime()))return String(raw);return d.toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}
 async function loadOne(url){const ctrl=typeof AbortController=='function'?new AbortController():null;const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;try{const r=await fetch(url+(url.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text()}finally{if(timer)clearTimeout(timer)}}
@@ -106,7 +119,7 @@ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:file.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
 const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
 return JSON.parse(new TextDecoder().decode(plain))}
-function historyFromPayload(rows){return (rows||[]).map(b=>({date:b.date,commodity:b.commodity,location:b.location,delivery_period:b.delivery_period||b.delivery||'',cash:+b.cash,futures_month:b.futures_month||'',futures:+b.futures,basis:b.basis==null||b.basis===''?r4(+b.cash-+b.futures):+b.basis,source:'posted'})).filter(b=>b.commodity&&b.location&&isFinite(b.cash)&&isFinite(b.futures)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+function historyFromPayload(rows){return (rows||[]).map(b=>({date:b.date,commodity:b.commodity,location:b.location,delivery_period:canonDel(b.delivery_period||b.delivery||''),cash:+b.cash,futures_month:b.futures_month||'',futures:+b.futures,basis:b.basis==null||b.basis===''?r4(+b.cash-+b.futures):+b.basis,source:'posted'})).filter(b=>b.commodity&&b.location&&isFinite(b.cash)&&isFinite(b.futures)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
 function applyPayload(payload){posted=normalizeLatest(payload);postedHist=historyFromPayload(payload.history)}
 function passCard(){const err=passError?'<div class="err">'+esc(passError)+'</div>':'';const note=lockNote?'<div class="muted">'+esc(lockNote)+'</div>':'';
 return '<div class="card"><h2>Unlock posted bids</h2><div class="muted">Enter the passcode to see elevator bids. This phone will remember it.</div>'+note+err+'<form id="pass-form" onsubmit="submitPass(event)"><label>Passcode</label><input id="f-pass" type="password" autocomplete="current-password" enterkeyhint="go"><button class="pri" type="submit">Unlock</button></form></div>'}
@@ -154,18 +167,22 @@ const B=e=>r4(e.cash-e.fut);const sorted=()=>[...S.entries].sort((a,b)=>a.date<b
 function dash(){let h='';for(const c of['Corn','Soybeans']){const manual=sorted().filter(e=>e.crop==c);const postedRows=postedHist.filter(e=>e.commodity==c);
 h+=`<div class="card"><h2>${c=='Corn'?'🌽':'🫘'} ${c}</h2>`;if(!manual.length&&!postedRows.length){h+='<div class="muted">No bids yet.</div></div>';continue}
 h+='<div class="scroll"><table><tr><th>Location</th><th>Latest</th><th>Avg</th><th>High</th><th>Low</th></tr>';
-for(const l of locOrder([...new Set(postedRows.map(e=>e.location))])){const dels=[...new Set(postedRows.filter(e=>e.location==l).map(e=>e.delivery_period))].sort();
-for(const d of dels){const bs=postedRows.filter(e=>e.location==l&&e.delivery_period==d).slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>+e.basis);const av=bs.reduce((a,b)=>a+b,0)/bs.length,last=bs[bs.length-1];
+for(const l of locOrder([...new Set(postedRows.map(e=>e.location))])){const dels=[...new Set(postedRows.filter(e=>e.location==l).map(e=>delKey(e.delivery_period)))].sort();
+for(const d of dels){const bs=postedRows.filter(e=>e.location==l&&delKey(e.delivery_period)==d).slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>+e.basis);const av=bs.reduce((a,b)=>a+b,0)/bs.length,last=bs[bs.length-1];
 h+=`<tr><td>${esc(l)}<br><small class="muted">posted · ${esc(shortDel(d))}</small></td><td class="${cls(last)}"><b>${fmt(last)}</b></td><td>${fmt(av)}</td><td>${fmt(Math.max(...bs))}</td><td>${fmt(Math.min(...bs))}</td></tr>`}}
 for(const l of locOrder([...new Set(manual.map(e=>e.loc))])){const le=manual.filter(e=>e.loc==l),bs=le.map(B),last=le[le.length-1],lb=B(last),av=bs.reduce((a,b)=>a+b,0)/bs.length;
 h+=`<tr><td>${esc(l)}<br><small class="muted">saved · ${last.date.slice(5)} ${esc(last.fm)}</small></td><td class="${cls(lb)}"><b>${fmt(lb)}</b></td><td>${fmt(av)}</td><td>${fmt(Math.max(...bs))}</td><td>${fmt(Math.min(...bs))}</td></tr>`}
 h+='</table></div></div>'}$('dash').innerHTML=h}
-function chart(c){const el=$('ch-'+c),series=[];const es=sorted().filter(e=>e.crop==c);
+function deliveryChoices(){const keys=[];postedHist.forEach(e=>{const k=delKey(e.delivery_period);if(k&&!keys.includes(k))keys.push(k)});return keys.sort()}
+function defaultDel(keys){const t=today();const month=keys.find(k=>{const end=k.split(' to ')[1]||'';return k.slice(0,7)==t.slice(0,7)&&end>=t});if(month)return month;const open=keys.find(k=>(k.split(' to ')[1]||'')>=t);return open||keys[keys.length-1]||''}
+function fillChartDel(){const sel=$('ch-del');if(!sel)return;const keys=deliveryChoices();if(!keys.includes(chartDel))chartDel=defaultDel(keys);sel.innerHTML=keys.map(k=>`<option value="${esc(k)}">${esc(shortDel(k))}</option>`).join('')||'<option value="">No posted deliveries</option>';if(chartDel)sel.value=chartDel}
+function chart(c){fillChartDel();const el=$('ch-'+c),series=[];const label=shortDel(chartDel);const es=sorted().filter(e=>e.crop==c&&(!chartDel||String(e.del||'').toLowerCase().includes(label.toLowerCase())));
 for(const l of locOrder([...new Set(es.map(e=>e.loc))])){const col=COL[Math.max(S.locs.indexOf(l),0)%COL.length]||'#555';
 series.push({name:l,color:col,dashed:false,pts:es.filter(e=>e.loc==l).map(e=>({t:Date.parse(e.date),b:B(e)}))})}
-const ph=postedHist.filter(e=>e.commodity==c),keys=[];ph.forEach(e=>{const k=e.location+'\0'+e.delivery_period;if(!keys.includes(k))keys.push(k)});keys.sort();
-keys.forEach((k,i)=>{const loc=k.split('\0')[0],del=k.slice(loc.length+1);series.push({name:loc+' · '+shortDel(del)+' (posted)',color:COL[i%COL.length],dashed:true,pts:ph.filter(e=>e.location==loc&&e.delivery_period==del).map(e=>({t:Date.parse(e.date),b:+e.basis}))})});
-if(!series.length){el.innerHTML='<div class="muted">No bids yet.</div>';return}
+const ph=postedHist.filter(e=>e.commodity==c&&(!chartDel||delKey(e.delivery_period)==chartDel));
+for(const l of locOrder([...new Set(ph.map(e=>e.location))])){const col=COL[Math.max(S.locs.indexOf(l),0)%COL.length]||'#555';
+series.push({name:l+' (posted)',color:col,dashed:true,pts:ph.filter(e=>e.location==l).map(e=>({t:Date.parse(e.date),b:+e.basis}))})}
+if(!series.length){el.innerHTML='<div class="muted">No bids for this delivery yet.</div>';return}
 const W=340,H=220,L=42,R=10,T=10,Bm=30,pts=series.flatMap(s=>s.pts);let t0=Math.min(...pts.map(p=>p.t)),t1=Math.max(...pts.map(p=>p.t));if(t0==t1){t0-=864e5;t1+=864e5}
 let lo=Math.min(...pts.map(p=>p.b),0),hi=Math.max(...pts.map(p=>p.b),0);if(hi-lo<0.1){hi+=0.05;lo-=0.05}const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
 const x=t=>L+(t-t0)/(t1-t0)*(W-L-R),y=b=>T+(hi-b)/(hi-lo)*(H-T-Bm);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
@@ -188,7 +205,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.jo
 function parseCSV(t){const r=[];let row=[],f='',i=0,qt=false;for(;i<t.length;i++){const ch=t[i];if(qt){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else qt=false}else f+=ch}else if(ch=='"')qt=true;else if(ch==','){row.push(f);f=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);r.push(row)}return r.filter(x=>x.some(v=>v.trim()))}
 function parseHistory(t){const r=parseCSV(t);if(!r.length)return [];const h=r.shift().map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n),out=[];
 for(const x of r){const cash=parseFloat(x[ix('cash')]),fut=parseFloat(x[ix('futures')]);if(isNaN(cash)||isNaN(fut))continue;const basis=parseFloat(x[ix('basis')]);
-out.push({date:x[ix('date')],commodity:x[ix('commodity')],location:x[ix('location')],delivery_period:x[ix('delivery_period')]||x[ix('delivery')]||'',cash,futures_month:x[ix('futures_month')]||'',futures:fut,basis:isNaN(basis)?r4(cash-fut):basis,source:'posted'})}
+out.push({date:x[ix('date')],commodity:x[ix('commodity')],location:x[ix('location')],delivery_period:canonDel(x[ix('delivery_period')]||x[ix('delivery')]||''),cash,futures_month:x[ix('futures_month')]||'',futures:fut,basis:isNaN(basis)?r4(cash-fut):basis,source:'posted'})}
 return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
 function importCSV(inp){const fl=inp.files[0];if(!fl)return;fl.text().then(t=>{const r=parseCSV(t),h=r.shift().map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n);let n=0;
 for(const x of r){const cash=parseFloat(x[ix('cash')]),fut=parseFloat(x[ix('futures')]);if(isNaN(cash)||isNaN(fut))continue;const c=/soy|bean/i.test(x[ix('crop')])?'Soybeans':'Corn',loc=(x[ix('location')]||'').trim()||'Unknown';

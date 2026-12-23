@@ -21,6 +21,9 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bid_history import canonical_period, clean_history
+
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -100,7 +103,7 @@ def bid_row(raw):
             "date": raw["date"],
             "commodity": raw["commodity"],
             "location": raw["location"],
-            "delivery_period": raw["delivery_period"],
+            "delivery_period": canonical_period(raw["delivery_period"]),
             "cash": num(raw["cash"]),
             "futures_month": raw.get("futures_month") or "",
             "futures": num(raw["futures"]),
@@ -179,9 +182,12 @@ def main():
     hist_path = data_dir / "bids_history.csv"
     if hist_path.exists() and hist_path.stat().st_size:
         append_new(history, load_history_csv(hist_path))
+    history, history_cleaned, dropped_weekends = clean_history(history)
+    if dropped_weekends:
+        print(f"dropped {dropped_weekends} duplicate weekend history rows")
     added = append_new(history, rows)
 
-    if previous is not None and added == 0:
+    if previous is not None and added == 0 and not history_cleaned:
         old_bids = [bid_row(raw) for raw in previous.get("bids") or []]
         old_bids.sort(key=sort_key)
         same_board = (
