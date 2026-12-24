@@ -25,6 +25,7 @@ on:
       - 'scripts/publish_bids.py'
       - 'scripts/market_calendar.py'
       - 'scripts/evening_fetch.py'
+      - 'scripts/bid_history.py'
       - '.github/workflows/bids.yml'
 
 # contents: write so this job can commit bid data. Pages deploy stays in this
@@ -45,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -173,5 +174,17 @@ jobs:
 
       - name: Deploy to GitHub Pages
         if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true'
+        id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Retry Pages deploy
+        if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true' && steps.deploy1.outcome == 'failure'
+        id: deploy2
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Retry Pages deploy again
+        if: steps.market.outputs.status == 'open' && steps.commit.outputs.changed == 'true' && steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         id: deployment
         uses: actions/deploy-pages@v5

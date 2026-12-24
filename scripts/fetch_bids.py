@@ -15,7 +15,11 @@ Western Grain Marketing's CSV export for location 88268. The CSV labels it
 history rows are left as they are. If Gradable or Cargill cannot be fetched,
 that elevator falls back to Western Grain and a note is written for the app.
 
-Usage: python3 fetch_bids.py [--through 2027-10] [--out file.csv]
+Usage: python3 fetch_bids.py [--through YYYY-MM] [--out file.csv]
+
+Without --through, delivery starts are kept through the month 12 months
+ahead of the Chicago session month. Bid dates use that Chicago session,
+not the runner's UTC calendar date.
 """
 import argparse
 import calendar
@@ -27,6 +31,10 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_calendar import bid_session_date, default_through
 
 WGM_URL = "https://www.westerngrainmarketing.com/markets/cashbid-download.php?l={}"
 WGM_LOCS = {"ADM Havana": 86661, "Cargill Havana": 86675, "Lakeside Havana": 88268}
@@ -74,7 +82,7 @@ def expand_year(raw):
         return n
     if n >= 10:
         return 2000 + n
-    today = datetime.date.today().year
+    today = bid_session_date().year
     year = (today // 10) * 10 + n
     if year < today - 1:
         year += 10
@@ -242,7 +250,7 @@ def fetch_adm(through, today):
         price = ((futures.get("pricing") or {}).get("delayed") or {}).get("price")
         if price is None:
             price = inst.get("futures_bid")
-        label = (inst.get("display_name") or "").strip() or period_label(start, end)
+        label = period_label(start, end)
         rows.append(row(
             today, commodity, "ADM Havana", start, end, label,
             inst["cash_bid"], futures_label(symbols.get("display") or symbols.get("cme_globex") or ""),
@@ -275,10 +283,13 @@ def load_location(name, primary, fallback_lid, through, today, notes, sources, l
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--through", default="2027-10")
+    parser.add_argument("--through", default=None, help="YYYY-MM. Default is 12 months ahead of the Chicago session month.")
     parser.add_argument("--out")
     args = parser.parse_args()
-    today = datetime.date.today().isoformat()
+    session = bid_session_date()
+    today = session.isoformat()
+    if not args.through:
+        args.through = default_through(session)
     out = args.out or f"bids_{today}.csv"
     notes = []
     sources = {}

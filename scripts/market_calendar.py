@@ -51,6 +51,31 @@ def chicago_today():
     return datetime.datetime.now(CHICAGO).date()
 
 
+def bid_session_date(now=None):
+    """Date stamped on a fetched bid board.
+
+    Use the Chicago calendar date on a CBOT trading day, including a late
+    evening run that has already crossed midnight UTC. On a weekend or full
+    holiday, use the most recent session whose close has passed.
+    """
+    if now is None:
+        now = datetime.datetime.now(datetime.timezone.utc)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    day = now.astimezone(CHICAGO).date()
+    if is_trading_day(day):
+        return day
+    return last_elapsed_session(now) or day
+
+
+def default_through(day=None):
+    """Last delivery month to fetch: 12 months after the Chicago session month."""
+    day = day or chicago_today()
+    month_index = day.year * 12 + (day.month - 1) + 12
+    year, month = divmod(month_index, 12)
+    return f"{year:04d}-{month + 1:02d}"
+
+
 def describe(day):
     """Return ('open'|'closed', reason)."""
     if day.weekday() >= 5:
@@ -85,10 +110,21 @@ def last_elapsed_session(now):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", help="YYYY-MM-DD. Default is today's date in Chicago.")
-    parser.add_argument("--now", help="ISO timestamp. Used with --last-session.")
+    parser.add_argument("--now", help="ISO timestamp. Used with --last-session, --session-date, and --through.")
     parser.add_argument("--status", action="store_true", help="Print only open or closed.")
     parser.add_argument("--last-session", action="store_true", help="Print the trading day whose close has passed.")
+    parser.add_argument("--session-date", action="store_true", help="Print the date a bid fetch should stamp.")
+    parser.add_argument("--through", action="store_true", help="Print the rolling delivery-month cutoff.")
     args = parser.parse_args()
+    if args.session_date or args.through:
+        now = datetime.datetime.fromisoformat(args.now) if args.now else datetime.datetime.now(CHICAGO)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=CHICAGO)
+        if args.session_date:
+            print(bid_session_date(now).isoformat())
+        else:
+            print(default_through(bid_session_date(now)))
+        return 0
     if args.last_session:
         now = datetime.datetime.fromisoformat(args.now) if args.now else datetime.datetime.now(CHICAGO)
         if now.tzinfo is None:

@@ -12,6 +12,9 @@ import sys
 import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bid_history import canonical_period, clean_history
+
 FIELDS = ["date", "commodity", "location", "delivery_period", "cash", "futures_month", "futures", "basis"]
 LOC_ORDER = ["ADM Havana", "Cargill Havana", "Lakeside Havana"]
 
@@ -47,7 +50,7 @@ def main():
                 "date": raw["date"],
                 "commodity": raw["commodity"],
                 "location": raw["location"],
-                "delivery_period": raw["delivery_period"],
+                "delivery_period": canonical_period(raw["delivery_period"]),
                 "cash": num(raw["cash"]),
                 "futures_month": raw["futures_month"],
                 "futures": num(raw["futures"]),
@@ -71,6 +74,9 @@ def main():
     if hist_path.exists() and hist_path.stat().st_size:
         with hist_path.open(newline="") as handle:
             existing_hist = list(csv.DictReader(handle))
+    existing_hist, history_cleaned, dropped_weekends = clean_history(existing_hist)
+    if dropped_weekends:
+        print(f"dropped {dropped_weekends} duplicate weekend history rows")
     seen = {(r["date"], r["location"], r["commodity"], r["delivery_period"]) for r in existing_hist}
     added = 0
     for row in rows:
@@ -104,7 +110,7 @@ def main():
                 "date": raw["date"],
                 "commodity": raw["commodity"],
                 "location": raw["location"],
-                "delivery_period": raw["delivery_period"],
+                "delivery_period": canonical_period(raw["delivery_period"]),
                 "cash": num(raw["cash"]),
                 "futures_month": raw.get("futures_month") or "",
                 "futures": num(raw["futures"]),
@@ -116,7 +122,7 @@ def main():
             and list(previous.get("notes") or []) == notes
             and dict(previous.get("sources") or {}) == sources
         )
-    if same_board and added == 0:
+    if same_board and added == 0 and not history_cleaned:
         print(f"no bid changes ({len(rows)} bids); leaving published files untouched")
         return
 
